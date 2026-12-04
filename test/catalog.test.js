@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatPrice, productUrl, removeProduct, upsertProduct, validateProduct } from '../src/catalog.js';
+import { buildProductPayload, formatPrice, productUrl, removeProduct, upsertProduct, validateProduct } from '../src/catalog.js';
 
 const part = { id: 'battery-1', name: 'iPhone 12 Battery', brand: 'Apple', model: 'A2403', price: 149.9 };
 
@@ -33,4 +33,23 @@ test('formats prices as Malaysian ringgit', () => {
 
 test('creates a scannable public product URL', () => {
   assert.equal(productUrl('https://parts.example', 'screen 1'), 'https://parts.example/#/p/screen%201');
+});
+
+test('preserves a GitHub Pages project path in customer QR URLs', () => {
+  assert.equal(productUrl('https://parts.example/part-price-catalog/', 'part-2'), 'https://parts.example/part-price-catalog/#/p/part-2');
+});
+
+test('builds a database payload for the signed-in admin', () => {
+  assert.deepEqual(buildProductPayload({ ...part, description: 'OLED display' }, 'admin-1'), {
+    id: 'battery-1',
+    name: 'iPhone 12 Battery',
+    brand: 'Apple',
+    model: 'A2403',
+    category: 'Other',
+    price: 149.9,
+    description: 'OLED display',
+    image_url: null,
+    image_path: null,
+    created_by: 'admin-1'
+  });
 });

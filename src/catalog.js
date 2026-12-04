@@ -35,3 +35,19 @@ export function productUrl(baseUrl, id) {
   url.hash = `/p/${encodeURIComponent(id)}`;
   return url.toString();
 }
+
+export function buildProductPayload(product, userId) {
+  const payload = {
+    name: String(product.name ?? '').trim(),
+    brand: String(product.brand ?? '').trim(),
+    model: String(product.model ?? '').trim(),
+    category: product.category || 'Other',
+    price: Number(product.price),
+    description: String(product.description ?? '').trim(),
+    image_url: product.image_url || null,
+    image_path: product.image_path || null,
+    created_by: userId
+  };
+  if (product.id) payload.id = product.id;
+  return payload;
+}
